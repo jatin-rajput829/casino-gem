@@ -17,6 +17,9 @@ en:
     code: "Code"
     submit: "Continue"
     invalid_otp: "The one-time password you entered is not correct."
+    account_locked:
+      one: "You made too many failed attempts. Please try again after 1 minute."
+      other: "You made too many failed attempts. Please try again after %{count} minutes."
   logout:
     title: "Bye."
     logged_out_without_url: "You have successfully logged out."

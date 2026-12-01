@@ -17,6 +17,9 @@ de:
     code: "Code"
     submit: "Fortfahren"
     invalid_otp: "Das eingegebene Einmalkennwort ist ungültig."
+    account_locked:
+      one: "Sie haben zu viele Fehlversuche unternommen. Bitte versuchen Sie es nach 1 Minute erneut."
+      other: "Sie haben zu viele Fehlversuche unternommen. Bitte versuchen Sie es nach %{count} Minuten erneut."
   logout:
     title: "Auf Wiedersehen."
     logged_out_without_url: "Sie haben sich erfolgreich ausgeloggt."

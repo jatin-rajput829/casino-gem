@@ -65,13 +65,21 @@ class CASino::SessionsController < CASino::ApplicationController
       end
     end
 
-    unless verified
-      create_login_attempt(user, false)
-      flash.now[:error] = I18n.t('validate_otp.invalid_otp')
-      return render 'casino/sessions/validate_otp', status: :forbidden
+    if verified
+      complete_two_factor_sign_in(@ticket_granting_ticket)
+      return
     end
 
-    complete_two_factor_sign_in(@ticket_granting_ticket)
+    user.reload # ensure we have the latest otp_locked_until from the lock block
+    create_login_attempt(user, false)
+
+    if (minutes = user.otp_lock_remaining_minutes).positive?
+      flash.now[:error] = I18n.t('validate_otp.account_locked', count: minutes)
+      render 'casino/sessions/new', status: :forbidden
+    else
+      flash.now[:error] = I18n.t('validate_otp.invalid_otp')
+      render 'casino/sessions/validate_otp', status: :forbidden
+    end
   end
 
   private

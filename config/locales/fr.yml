@@ -17,6 +17,9 @@ fr:
     code: "Code"
     submit: "Continuer"
     invalid_otp: "Le mot de passe entré n'est pas correct."
+    account_locked:
+      one: "Vous avez effectué trop de tentatives infructueuses. Veuillez réessayer après 1 minute."
+      other: "Vous avez effectué trop de tentatives infructueuses. Veuillez réessayer après %{count} minutes."
   logout:
     title: "Au revoir."
     logged_out_without_url: "Déconnecté avec succès."

@@ -15,4 +15,14 @@ class CASino::User < ActiveRecord::Base
     value =  values[:two_factor_enabled]
     value == true
   end
+
+  def otp_locked?(now = Time.current)
+    otp_locked_until.present? && otp_locked_until > now
+  end
+
+  def otp_lock_remaining_minutes(now = Time.current)
+    return 0 unless otp_locked?(now)
+
+    ((otp_locked_until - now) / 60.0).ceil
+  end
 end
