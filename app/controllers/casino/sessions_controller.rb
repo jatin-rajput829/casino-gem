@@ -22,12 +22,33 @@ class CASino::SessionsController < CASino::ApplicationController
   end
 
   def create
-    validation_result = validate_login_credentials(params[:username], params[:password])
-    if !validation_result
-      log_failed_login params[:username]
-      show_login_error I18n.t('login_credential_acceptor.invalid_login_credentials')
-    else
-      sign_in(validation_result, long_term: params[:rememberMe], credentials_supplied: true)
+    return create_without_password_rate_limit unless CASino.config.password_rate_limit[:enabled]
+
+    username, password = params[:username], params[:password]
+    return show_login_error(I18n.t('login_credential_acceptor.invalid_login_credentials')) unless
+      username.is_a?(String) && password.is_a?(String) && username.valid_encoding? && password.valid_encoding? &&
+      username.bytesize <= 1024 && password.bytesize <= 4096
+
+    begin
+      limiter = CASino::PasswordRateLimiter.new(CASino.config.password_rate_limit, username, request.remote_ip)
+      retry_after = limiter.reserve
+      if retry_after
+        return show_login_error(I18n.t('login_credential_acceptor.too_many_attempts'))
+      end
+
+      outcome = :cancel
+      begin
+        validation_result = validate_login_credentials(username, password)
+        outcome = validation_result ? :success : (@password_authenticator_error ? :cancel : :failure)
+      ensure
+        limiter.finish(outcome)
+      end
+      handle_password_result(validation_result)
+    rescue CASino::PasswordRateLimiter::BackendError => e
+      Rails.logger.error("Password rate limiter unavailable (#{e.message})")
+      render plain: 'Authentication temporarily unavailable', status: :service_unavailable
+    ensure
+      limiter.close if limiter
     end
   end
 
@@ -83,6 +104,19 @@ class CASino::SessionsController < CASino::ApplicationController
   end
 
   private
+
+  def create_without_password_rate_limit
+    handle_password_result(validate_login_credentials(params[:username], params[:password]))
+  end
+
+  def handle_password_result(validation_result)
+    if !validation_result
+      log_failed_login params[:username]
+      show_login_error I18n.t('login_credential_acceptor.invalid_login_credentials')
+    else
+      sign_in(validation_result, long_term: params[:rememberMe], credentials_supplied: true)
+    end
+  end
 
   def show_login_error(message)
     flash.now[:error] = message

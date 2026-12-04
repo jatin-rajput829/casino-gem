@@ -2,6 +2,7 @@ fr:
   login_credential_acceptor:
     invalid_login_ticket: "La demande de connexion n'inclue pas un ticket de connexion valide."
     invalid_login_credentials: "Nom d'utilisateur ou mot de passe incorrect."
+    too_many_attempts: "Trop de tentatives de connexion. Veuillez réessayer plus tard."
   login:
     label_username: "Nom d'utilisateur"
     label_password: "Mot de passe"

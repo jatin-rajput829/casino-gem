@@ -2,6 +2,7 @@ ar:
   login_credential_acceptor:
     invalid_login_ticket: "لم يتضمّن طلب تسجيل دخولك شهادة تسجيل صالحة."
     invalid_login_credentials: "اسم المستخدم أو كلمة المرور غير صحيحة."
+    too_many_attempts: "محاولات تسجيل دخول كثيرة جدًا. يرجى المحاولة لاحقًا."
   login:
     label_username: "اسم المستخدم"
     label_password: "كلمة المرور"

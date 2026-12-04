@@ -5,15 +5,17 @@ module CASino::AuthenticationProcessor
 
   def validate_login_credentials(username, password)
     authentication_result = nil
+    @password_authenticator_error = false
     authenticators.each do |authenticator_name, authenticator|
       begin
         data = authenticator.validate(username, password)
       rescue CASino::Authenticator::AuthenticatorError => e
-        Rails.logger.error "Authenticator '#{authenticator_name}' (#{authenticator.class}) raised an error: #{e}"
+        @password_authenticator_error = true
+        Rails.logger.error "Authenticator '#{authenticator_name}' (#{authenticator.class}) raised #{e.class}"
       end
       if data
         authentication_result = { authenticator: authenticator_name, user_data: data }
-        Rails.logger.info("Credentials for username '#{data[:username]}' successfully validated using authenticator '#{authenticator_name}' (#{authenticator.class})")
+        Rails.logger.info("Credentials successfully validated using authenticator '#{authenticator_name}' (#{authenticator.class})")
         break
       end
     end

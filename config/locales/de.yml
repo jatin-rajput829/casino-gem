@@ -2,6 +2,7 @@ de:
   login_credential_acceptor:
     invalid_login_ticket: "Ihre Anfrage enthielt kein gültiges Login-Ticket."
     invalid_login_credentials: "Benutzername oder Passwort falsch."
+    too_many_attempts: "Zu viele Anmeldeversuche. Bitte versuchen Sie es später erneut."
   login:
     label_username: "Benutzername"
     label_password: "Passwort"

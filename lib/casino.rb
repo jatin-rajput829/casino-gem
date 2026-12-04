@@ -12,6 +12,17 @@ module CASino
 
   defaults = {
     authenticators: HashWithIndifferentAccess.new,
+    password_rate_limit: {
+      enabled: true,
+      redis_url: nil,
+      key_secret: nil,
+      account_limit: 10,
+      ip_limit: 50,
+      account_ip_limit: 5,
+      window: 900,
+      lockout: 900,
+      reservation_timeout: 30
+    },
     require_service_rules: false,
     logger: Rails.logger,
     frontend: HashWithIndifferentAccess.new(

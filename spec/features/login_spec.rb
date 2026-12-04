@@ -5,6 +5,20 @@ describe 'Login' do
 
   subject { page }
 
+  context 'when password attempts are limited' do
+    before do
+      CASino.config.password_rate_limit[:enabled] = true
+      limiter = double('password limiter', reserve: 20, close: nil)
+      allow(CASino::PasswordRateLimiter).to receive(:new).and_return(limiter)
+    end
+
+    it 'shows a generic retry message on the login page' do
+      sign_in
+      expect(page).to have_text('Too many sign-in attempts. Please try again later.')
+      expect(page).to have_button('Login')
+    end
+  end
+
   context 'with two-factor authentication enabled' do
     before do
       in_browser(:other) do

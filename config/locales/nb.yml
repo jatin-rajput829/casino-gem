@@ -2,6 +2,7 @@ nb:
   login_credential_acceptor:
     invalid_login_ticket: "Innloggingsforespørselen din inneholdt ikke en gyldig innloggingsbillett."
     invalid_login_credentials: "Feil brukernavn eller passord."
+    too_many_attempts: "For mange innloggingsforsøk. Prøv igjen senere."
   login:
     label_username: "Brukernavn"
     label_password: "Passord"
